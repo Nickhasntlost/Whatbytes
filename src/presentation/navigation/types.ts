@@ -6,6 +6,7 @@ export type AuthStackParamList = {
 };
 
 export type AppStackParamList = {
-  TaskList: undefined;
+  TaskList: { tab?: 'home' | 'calendar' | 'tasks' } | undefined;
   TaskForm: { task?: Task };
+  Profile: undefined;
 };

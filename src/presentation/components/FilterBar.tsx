@@ -1,7 +1,9 @@
-import { StyleSheet, View } from 'react-native';
-import { SegmentedButtons, Text } from 'react-native-paper';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from 'react-native-paper';
 
 import { PriorityFilter, StatusFilter } from '../store/taskStore';
+import { appColors, appRadius, appSpacing, appTypography } from '../theme';
+import { ScalePressable } from './ScalePressable';
 
 interface FilterBarProps {
   priority: PriorityFilter;
@@ -10,6 +12,18 @@ interface FilterBarProps {
   onStatusChange: (status: StatusFilter) => void;
 }
 
+const statusOptions: Array<{ value: StatusFilter; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'incomplete', label: 'Active' },
+  { value: 'completed', label: 'Done' },
+];
+
+const priorityOptions: Array<{ value: PriorityFilter; label: string; dotColor: string }> = [
+  { value: 'high', label: 'High', dotColor: appColors.high },
+  { value: 'medium', label: 'Medium', dotColor: appColors.medium },
+  { value: 'low', label: 'Low', dotColor: appColors.low },
+];
+
 export function FilterBar({
   priority,
   status,
@@ -17,40 +31,107 @@ export function FilterBar({
   onStatusChange,
 }: FilterBarProps) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>Priority</Text>
-      <SegmentedButtons
-        value={priority}
-        onValueChange={(value) => onPriorityChange(value as PriorityFilter)}
-        buttons={[
-          { value: 'all', label: 'All' },
-          { value: 'low', label: 'Low' },
-          { value: 'medium', label: 'Medium' },
-          { value: 'high', label: 'High' },
-        ]}
-      />
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+      contentContainerStyle={styles.row}
+    >
+      {statusOptions.map((option) => {
+        const selected = status === option.value;
+        return (
+          <ScalePressable
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            pressedScale={0.95}
+            onPress={() => onStatusChange(option.value)}
+            style={[
+              styles.chip,
+              selected ? styles.statusSelected : styles.chipUnselected,
+            ]}
+          >
+            <Text style={selected ? styles.statusSelectedText : styles.statusUnselectedText}>
+              {option.label}
+            </Text>
+          </ScalePressable>
+        );
+      })}
 
-      <Text style={styles.label}>Status</Text>
-      <SegmentedButtons
-        value={status}
-        onValueChange={(value) => onStatusChange(value as StatusFilter)}
-        buttons={[
-          { value: 'all', label: 'All' },
-          { value: 'completed', label: 'Completed' },
-          { value: 'incomplete', label: 'Incomplete' },
-        ]}
-      />
-    </View>
+      {priorityOptions.map((option) => {
+        const selected = priority === option.value;
+        return (
+          <ScalePressable
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            pressedScale={0.95}
+            onPress={() => onPriorityChange(selected ? 'all' : option.value)}
+            style={[
+              styles.chip,
+              styles.priorityChip,
+              selected ? styles.prioritySelected : styles.chipUnselected,
+            ]}
+          >
+            <View style={[styles.dot, { backgroundColor: option.dotColor }]} />
+            <Text style={styles.priorityText}>{option.label}</Text>
+          </ScalePressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 16,
-    paddingBottom: 8,
+  scroll: {
+    flexGrow: 0,
   },
-  label: {
-    marginTop: 8,
-    marginBottom: 4,
+  row: {
+    paddingHorizontal: appSpacing.gutterXl,
+    paddingBottom: appSpacing.gutterXs,
+    gap: appSpacing.gutterSm,
+    alignItems: 'center',
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: appSpacing.gutterMd,
+    paddingVertical: 6,
+    borderRadius: appRadius.full,
+  },
+  chipUnselected: {
+    backgroundColor: appColors.card,
+    borderWidth: 1,
+    borderColor: appColors.border,
+  },
+  statusSelected: {
+    backgroundColor: appColors.primaryButton,
+    borderWidth: 1,
+    borderColor: appColors.primaryButton,
+  },
+  statusSelectedText: {
+    ...appTypography.labelSm,
+    color: appColors.onPrimary,
+  },
+  statusUnselectedText: {
+    ...appTypography.labelSm,
+    color: appColors.muted,
+  },
+  priorityChip: {
+    gap: 6,
+  },
+  prioritySelected: {
+    backgroundColor: appColors.cardLow,
+    borderWidth: 1,
+    borderColor: appColors.primaryButton,
+  },
+  priorityText: {
+    ...appTypography.labelSm,
+    color: appColors.text,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
 });
