@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaperProvider } from 'react-native-paper';
@@ -15,13 +15,15 @@ import { Caveat_500Medium } from '@expo-google-fonts/caveat';
 
 import { AuthNavigator } from './src/presentation/navigation/AuthNavigator';
 import { AppNavigator } from './src/presentation/navigation/AppNavigator';
+import { AppIntroSplash } from './src/presentation/components/AppIntroSplash';
 import { useAuthStore } from './src/presentation/store/authStore';
-import { appTheme } from './src/presentation/theme';
+import { appColors, appTheme } from './src/presentation/theme';
 
 export default function App() {
   const user = useAuthStore((state) => state.user);
   const authResolved = useAuthStore((state) => state.authResolved);
   const initAuthListener = useAuthStore((state) => state.initAuthListener);
+  const [introDone, setIntroDone] = useState(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -34,13 +36,7 @@ export default function App() {
     return initAuthListener();
   }, [initAuthListener]);
 
-  if (!fontsLoaded) {
-    return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  const ready = fontsLoaded && authResolved;
 
   return (
     <PaperProvider
@@ -56,23 +52,28 @@ export default function App() {
       }}
     >
       <StatusBar style="dark" />
-      {!authResolved ? (
-        <View style={styles.loader}>
-          <ActivityIndicator size="large" />
-        </View>
-      ) : (
-        <NavigationContainer>
-          {user ? <AppNavigator /> : <AuthNavigator />}
-        </NavigationContainer>
-      )}
+      <View style={styles.root}>
+        {ready ? (
+          <NavigationContainer>
+            {user ? <AppNavigator /> : <AuthNavigator />}
+          </NavigationContainer>
+        ) : null}
+
+        {!introDone ? (
+          <AppIntroSplash
+            ready={ready}
+            fontsLoaded={fontsLoaded}
+            onFinish={() => setIntroDone(true)}
+          />
+        ) : null}
+      </View>
     </PaperProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: {
+  root: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: appColors.background,
   },
 });

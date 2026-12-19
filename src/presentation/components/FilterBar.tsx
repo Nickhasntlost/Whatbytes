@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
 import { PriorityFilter, StatusFilter } from '../store/taskStore';
@@ -31,66 +31,66 @@ export function FilterBar({
   onStatusChange,
 }: FilterBarProps) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.scroll}
-      contentContainerStyle={styles.row}
-    >
-      {statusOptions.map((option) => {
-        const selected = status === option.value;
-        return (
-          <ScalePressable
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            pressedScale={0.95}
-            onPress={() => onStatusChange(option.value)}
-            style={[
-              styles.chip,
-              selected ? styles.statusSelected : styles.chipUnselected,
-            ]}
-          >
-            <Text style={selected ? styles.statusSelectedText : styles.statusUnselectedText}>
-              {option.label}
-            </Text>
-          </ScalePressable>
-        );
-      })}
+    <View style={styles.container}>
+      <View style={styles.row}>
+        {statusOptions.map((option) => {
+          const selected = status === option.value;
+          return (
+            <ScalePressable
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              pressedScale={0.95}
+              onPress={() => onStatusChange(option.value)}
+              style={[
+                styles.chip,
+                selected ? styles.statusSelected : styles.chipUnselected,
+              ]}
+            >
+              <Text style={selected ? styles.statusSelectedText : styles.statusUnselectedText}>
+                {option.label}
+              </Text>
+            </ScalePressable>
+          );
+        })}
+      </View>
 
-      {priorityOptions.map((option) => {
-        const selected = priority === option.value;
-        return (
-          <ScalePressable
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            pressedScale={0.95}
-            onPress={() => onPriorityChange(selected ? 'all' : option.value)}
-            style={[
-              styles.chip,
-              styles.priorityChip,
-              selected ? styles.prioritySelected : styles.chipUnselected,
-            ]}
-          >
-            <View style={[styles.dot, { backgroundColor: option.dotColor }]} />
-            <Text style={styles.priorityText}>{option.label}</Text>
-          </ScalePressable>
-        );
-      })}
-    </ScrollView>
+      <View style={styles.row}>
+        {priorityOptions.map((option) => {
+          const selected = priority === option.value;
+          return (
+            <ScalePressable
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              pressedScale={0.95}
+              onPress={() => onPriorityChange(selected ? 'all' : option.value)}
+              style={[
+                styles.chip,
+                styles.priorityChip,
+                selected ? styles.prioritySelected : styles.chipUnselected,
+              ]}
+            >
+              <View style={[styles.dot, { backgroundColor: option.dotColor }]} />
+              <Text style={styles.priorityText}>{option.label}</Text>
+            </ScalePressable>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flexGrow: 0,
+  container: {
+    paddingHorizontal: appSpacing.gutterXl,
+    gap: appSpacing.gutterSm,
   },
   row: {
-    paddingHorizontal: appSpacing.gutterXl,
-    paddingBottom: appSpacing.gutterXs,
-    gap: appSpacing.gutterSm,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    gap: appSpacing.gutterSm,
   },
   chip: {
     flexDirection: 'row',

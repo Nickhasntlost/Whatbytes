@@ -8,7 +8,7 @@ import { UserAvatar } from './UserAvatar';
 interface AppHeaderProps {
   email: string | null | undefined;
   onProfilePress?: () => void;
-  onLogout: () => void;
+  onLogout?: () => void;
 }
 
 export function AppHeader({ email, onProfilePress, onLogout }: AppHeaderProps) {
@@ -28,15 +28,17 @@ export function AppHeader({ email, onProfilePress, onLogout }: AppHeaderProps) {
         <UserAvatar email={email} size={32} />
       </Pressable>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Logout"
-        onPress={onLogout}
-        style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
-      >
-        <MaterialCommunityIcons name="logout" size={18} color={appColors.text} />
-        <Text style={styles.logoutText}>Logout</Text>
-      </Pressable>
+      {onLogout ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Logout"
+          onPress={onLogout}
+          style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
+        >
+          <MaterialCommunityIcons name="logout" size={18} color={appColors.text} />
+          <Text style={styles.logoutText}>Logout</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

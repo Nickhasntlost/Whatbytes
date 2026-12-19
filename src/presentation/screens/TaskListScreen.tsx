@@ -36,7 +36,6 @@ type Props = NativeStackScreenProps<AppStackParamList, 'TaskList'>;
 
 export function TaskListScreen({ navigation, route }: Props) {
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
   const tasks = useTaskStore((state) => state.tasks);
   const filters = useTaskStore((state) => state.filters);
   const loading = useTaskStore((state) => state.loading);
@@ -114,7 +113,6 @@ export function TaskListScreen({ navigation, route }: Props) {
       <AppHeader
         email={user?.email}
         onProfilePress={() => navigation.navigate('Profile')}
-        onLogout={() => void logout()}
       />
 
       <View style={styles.main}>

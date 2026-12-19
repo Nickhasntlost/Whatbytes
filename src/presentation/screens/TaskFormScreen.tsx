@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Text } from 'react-native-paper';
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerChangeEvent } from '@react-native-community/datetimepicker';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -58,7 +58,7 @@ const priorityOptions: Array<{ value: TaskPriority; label: string; color: string
 ];
 
 export function TaskFormScreen({ navigation, route }: Props) {
-  const task = route.params.task;
+  const task = route.params?.task;
   const insets = useSafeAreaInsets();
   const user = useAuthStore((state) => state.user);
   const addTask = useTaskStore((state) => state.addTask);
@@ -95,11 +95,9 @@ export function TaskFormScreen({ navigation, route }: Props) {
 
   const weekDates = getWeekDates(dueDate);
 
-  const handleDateChange = (_event: DateTimePickerEvent, selectedDate?: Date) => {
+  const handleDateChange = (_event: DateTimePickerChangeEvent, selectedDate: Date) => {
     setShowDatePicker(Platform.OS === 'ios');
-    if (selectedDate) {
-      setDueDate(selectedDate);
-    }
+    setDueDate(selectedDate);
   };
 
   const handleSave = async () => {
@@ -255,7 +253,8 @@ export function TaskFormScreen({ navigation, route }: Props) {
                     value={dueDate}
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                    onChange={handleDateChange}
+                    onValueChange={handleDateChange}
+                    onDismiss={() => setShowDatePicker(false)}
                   />
                 ) : null}
               </View>

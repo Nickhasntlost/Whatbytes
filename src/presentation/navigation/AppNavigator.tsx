@@ -31,7 +31,7 @@ export function AppNavigator() {
         name="TaskForm"
         component={TaskFormScreen}
         options={({ route }) => ({
-          title: route.params.task ? 'Edit Task' : 'Add Task',
+          title: route.params?.task ? 'Edit Task' : 'Add Task',
           presentation: 'transparentModal',
           animation: 'slide_from_bottom',
           contentStyle: { backgroundColor: 'transparent' },
